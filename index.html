@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Module Makeover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: fourth piece in the Candler sample set. A grain-textured navy poster hero, then three parts: a mock LMS module page where faculty click regions to find eight design problems; a before/after split view with a draggable divider; and a scorecard. The mock LMS is deliberately neutral (no vendor branding). */
+:root{
+  --bg:#f4f5f7;--surface:#fff;--ink:#0c1a33;--muted:#4c586b;--line:#d5dbe4;
+  --navy:#012169;--navy-soft:#e6ebf5;--gold:#f2a900;--gold-ink:#6e4d00;--gold-soft:#fcf1d4;
+  --ok:#1f6b3a;--ok-soft:#e5f2e9;--warn:#9b2c1e;--warn-soft:#fbe9e6;--focus:#0b5fd6;
+  --font-read:"Libre Caslon Text",Georgia,serif;--font-ui:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1120;--surface:#111a2e;--ink:#e9edf5;--muted:#a9b4c8;--line:#27334f;--navy:#a3b8ee;--navy-soft:#1a2747;--gold-ink:#f2c45a;--gold-soft:#2a2414;--ok:#7fd49b;--ok-soft:#14301f;--warn:#ff9b8a;--warn-soft:#3a1d1a;--focus:#8fb4ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1120;--surface:#111a2e;--ink:#e9edf5;--muted:#a9b4c8;--line:#27334f;--navy:#a3b8ee;--navy-soft:#1a2747;--gold-ink:#f2c45a;--gold-soft:#2a2414;--ok:#7fd49b;--ok-soft:#14301f;--warn:#ff9b8a;--warn-soft:#3a1d1a;--focus:#8fb4ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:17px;line-height:1.55;padding:0 max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-read);font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:44px}
+.masthead{background:#012169;color:#fff;border-bottom:5px solid #f2a900;margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 28px calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.mh-in{max-width:1120px;margin:0 auto;padding:18px 0 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+.mh-kicker{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#d7def0;margin-bottom:4px}
+.mh-course{font-family:var(--font-read);font-size:clamp(20px,2.6vw,26px)}
+.mh-mod{font-size:15px;border-left:2px solid #f2a900;padding-left:12px}
+.btn{font:700 15px var(--font-ui);background:var(--navy);color:var(--surface);border:0;border-radius:2px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--navy)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.small{font-size:14px;color:var(--muted);margin:0}
+
+/* poster */
+.poster{position:relative;overflow:hidden;color:#fff;border-radius:4px;min-height:400px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;
+  background:radial-gradient(ellipse 55% 65% at 75% 45%,rgba(242,169,0,.34),transparent 62%),radial-gradient(ellipse 50% 60% at 5% 100%,rgba(40,120,200,.28),transparent 60%),linear-gradient(160deg,#0d1d4d,#012169 45%,#060c22)}
+.poster::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.poster .copy{position:relative;z-index:2;padding:36px clamp(20px,4vw,48px);display:grid;gap:14px}
+.kick{font:700 13px var(--font-ui);letter-spacing:.32em;text-transform:uppercase;color:#f2c45a}
+.poster h1{font-family:"Bebas Neue",Impact,"Arial Narrow",sans-serif;font-size:clamp(64px,10vw,120px);line-height:.86;letter-spacing:.02em;color:#fff}
+.poster h1 span{display:block;background:linear-gradient(180deg,#ffe7a6,#f2a900 70%,#c98a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(242,169,0,.35))}
+.poster .tag{font:italic 400 clamp(18px,2vw,22px)/1.4 var(--font-read);color:#e8ecf7;margin:0;max-width:30ch}
+.poster .btn{background:#f2a900;color:#012169;justify-self:start;font-size:16px;padding:12px 20px}
+.poster .art{position:relative;z-index:1;height:100%;min-height:300px}
+.poster .art svg{position:absolute;inset:0;width:100%;height:100%}
+.intro{display:grid;gap:10px}
+.intro p{margin:0;color:var(--muted);font-size:18px;max-width:72ch}
+.byline b{color:var(--ink)}
+
+section{display:grid;gap:16px;min-width:0}
+.sec-head{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:22px}
+.step{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-ink)}
+.sec-head h2{font-size:clamp(26px,3.4vw,34px)}
+.sec-head p{margin:0;color:var(--muted);max-width:72ch}
+
+/* status */
+.status{position:sticky;top:0;z-index:10;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--navy);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:10px 14px}
+.status b{font-family:var(--font-read);font-size:22px;font-weight:400}
+.pips{display:flex;gap:5px}
+.pips i{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);display:block}
+.pips i.on{background:var(--gold);border-color:var(--gold)}
+
+/* mock LMS (fixed light palette so "before" problems look the same in dark mode) */
+.lms{--l-ink:#2d3b45;--l-line:#c7cdd1;--l-bg:#fff;background:var(--l-bg);color:var(--l-ink);border:1px solid #9aa5ad;border-radius:6px;overflow:hidden;font-family:"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;box-shadow:0 12px 30px rgba(1,33,105,.12)}
+.lms .bar{display:flex;align-items:center;gap:8px;background:#e9ecef;padding:8px 12px;border-bottom:1px solid var(--l-line)}
+.lms .bar i{width:11px;height:11px;border-radius:50%;background:#c4c9cd;display:block}
+.lms .bar span{margin-left:10px;background:#fff;border:1px solid var(--l-line);border-radius:12px;padding:2px 12px;font-size:12.5px;color:#5c6770;flex:1;max-width:420px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lms .shell{display:grid;grid-template-columns:200px minmax(0,1fr)}
+.lms nav{background:#f5f5f5;border-right:1px solid var(--l-line);padding:12px 0}
+.lms nav a{display:block;padding:4px 16px;color:#0b5394;text-decoration:none;font-size:14px}
+.lms nav a.cur{border-left:3px solid #2d3b45;font-weight:700;color:#2d3b45;padding-left:13px}
+.lms main{padding:16px 22px 22px;min-width:0}
+.crumb{font-size:13px;color:#5c6770;margin-bottom:10px}
+.region{all:unset;display:block;position:relative;border-radius:4px;cursor:crosshair;outline:2px dashed transparent;outline-offset:3px;transition:outline-color .15s,background .15s}
+.region{text-align:left;box-sizing:border-box;width:100%}
+.lms .shell>.region{align-self:stretch;display:block}
+.lms .shell>.region nav{height:100%}
+.region:hover{outline-color:rgba(11,95,214,.5)}
+.region:focus-visible{outline:3px solid var(--focus)}
+.region.found{outline:3px solid #c0392b;background:rgba(192,57,43,.06)}
+.region.ok{outline:3px solid #2e7d4f}
+.region .badge{position:absolute;top:-12px;right:-10px;background:#c0392b;color:#fff;font:700 13px var(--font-ui);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
+.region.ok .badge{background:#2e7d4f}
+.region + .region{margin-top:14px}
+.b-title{font:700 26px/1.2 "Comic Sans MS","Segoe UI",sans-serif;color:#2d3b45;margin:0}
+.b-wall{color:#9aa1a7;font-size:13px;line-height:1.35;margin:0}
+.b-fake{font-weight:700;font-size:18px;margin:0 0 4px}
+.b-red{color:#d32f2f;font-weight:700}
+.b-table{width:100%;border-collapse:collapse;font-size:14px}
+.b-table td{border:1px solid var(--l-line);padding:6px 8px;vertical-align:top}
+.scan{display:flex;gap:12px;align-items:center;background:#fafafa;border:1px solid var(--l-line);padding:8px}
+.scan .pg{width:64px;height:84px;background:repeating-linear-gradient(#e6e1d6 0 3px,#d8d2c4 3px 5px);transform:rotate(-3deg);box-shadow:0 1px 3px rgba(0,0,0,.3);flex:none}
+.vid{display:flex;gap:12px;align-items:center;background:#1d1d1d;color:#eee;border-radius:4px;padding:10px 12px}
+.vid .play{width:40px;height:40px;border-radius:50%;background:#e9e9e9;display:grid;place-items:center;color:#1d1d1d;flex:none}
+.banner{height:86px;border-radius:4px;background:linear-gradient(120deg,#3c2a5a,#7a4f2a 60%,#c29a4a);display:flex;align-items:flex-end;padding:8px 12px;color:#fff;font-size:13px}
+.inbox{background:#f5f8fb;border:1px solid var(--l-line);border-radius:4px;padding:8px 12px;font-size:14px}
+.lms a.l{color:#0b5394}
+
+/* panel */
+.found-list{display:grid;gap:10px}
+.fcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);padding:12px 14px;display:grid;gap:4px}
+.fcard b{font-size:16px}
+.fcard .fix{color:var(--muted);font-size:15px;margin:0}
+.fcard .fix strong{color:var(--ok)}
+.fb{margin:0;min-height:1.5em;font-size:16px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--muted)}
+.playarea{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+
+/* compare */
+.compare{position:relative;display:grid;user-select:none;touch-action:pan-y;cursor:ew-resize}
+.compare>.beforeview,.compare>.after{grid-area:1/1;min-width:0}
+.compare>.beforeview .lms,.compare>.after .lms{height:100%}
+.compare .after{clip-path:inset(0 0 0 var(--split,50%))}
+.compare .region{cursor:inherit}
+.divider{position:absolute;top:0;bottom:0;left:var(--split,50%);width:4px;margin-left:-2px;background:#f2a900;box-shadow:0 0 0 1px rgba(0,0,0,.2);pointer-events:none;z-index:3}
+.divider::after{content:"◀ ▶";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#f2a900;color:#012169;font:700 13px var(--font-ui);padding:8px 10px;border-radius:20px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.labels{position:absolute;top:44px;left:0;right:0;display:flex;justify-content:space-between;padding:0 10px;pointer-events:none;z-index:4}
+.labels span{background:#012169;color:#fff;font:700 12px var(--font-ui);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:2px}
+.labels span:last-child{background:#1f6b3a}
+.splitctl{display:flex;gap:12px;align-items:center}
+.splitctl input{flex:1;accent-color:var(--navy)}
+.a-h{font:600 24px/1.25 Georgia,serif;color:#1d2b5a;margin:0}
+.a-obj{background:#eef3fb;border-left:4px solid #012169;padding:8px 12px;margin:10px 0;font-size:14px}
+.a-obj ul{margin:4px 0 0;padding-left:18px}
+.a-sec{font:700 13px "Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6e4d00;margin:14px 0 6px}
+.a-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.a-list li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;border:1px solid var(--l-line);border-radius:4px;padding:8px 10px;font-size:14px}
+.a-list .ic{width:18px;height:18px;color:#012169;margin-top:1px}
+.a-list .due{font-size:12.5px;color:#2d3b45;background:#f1f3f5;border-radius:3px;padding:2px 6px;white-space:nowrap}
+
+/* scorecard */
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.metric{background:var(--surface);border:1px solid var(--line);padding:14px 16px;display:grid;gap:8px}
+.metric h3{font-size:19px}
+.barrow{display:grid;grid-template-columns:52px 1fr 40px;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.track{height:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:6px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.fill.b{background:#c0392b}.fill.a{background:#1f6b3a}
+.metric p{margin:0;font-size:15px;color:var(--muted)}
+.notes{background:var(--surface);border:1px solid var(--line);border-left:4px solid #f2a900;padding:22px;display:grid;gap:12px}
+.notes h2{font-size:24px}
+.notes ul{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--muted)}
+.notes ul b{color:var(--ink)}
+footer{padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);display:grid;gap:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:900px){.playarea,.poster,.score{grid-template-columns:1fr}.poster .art{min-height:200px;order:-1}}
+@media (max-width:640px){.lms .shell{grid-template-columns:1fr}.lms nav{border-right:0;border-bottom:1px solid var(--l-line);display:flex;flex-wrap:wrap;gap:0 2px;padding:8px}.lms nav a{padding:2px 8px;font-size:13px}.lms nav a.cur{border-left:0;border-bottom:2px solid #2d3b45;padding-left:8px}.lms main{padding:12px}}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+html,body{margin:0}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="mh-in">
+    <div><span class="mh-kicker">Sample faculty workshop · Candler School of Theology</span><span class="mh-course">Designing Canvas courses that teach</span></div>
+    <span class="mh-mod">Interactive · about 10 minutes</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="poster">
+    <div class="copy">
+      <span class="kick">A before-and-after course clinic</span>
+      <h1>Module<span>Makeover</span></h1>
+      <p class="tag">Same content, same professor. A course page students can actually use.</p>
+      <a class="btn" href="#spot">Start the clinic</a>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 420 340" preserveAspectRatio="xMidYMid meet">
+        <defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#ffe7a6"/><stop offset="1" stop-color="#f2a900"/></linearGradient></defs>
+        <g transform="translate(26 70) rotate(-8 90 90)">
+          <rect width="180" height="190" rx="8" fill="#f4f1ea" stroke="#c0392b" stroke-width="3"/>
+          <rect width="180" height="18" rx="8" fill="#d9d4c8"/>
+          <rect x="10" y="30" width="120" height="14" fill="#c0392b" opacity=".85"/>
+          <g fill="#b8b2a6"><rect x="10" y="54" width="160" height="4"/><rect x="10" y="62" width="150" height="4"/><rect x="10" y="70" width="162" height="4"/><rect x="10" y="78" width="140" height="4"/><rect x="10" y="86" width="158" height="4"/><rect x="10" y="94" width="120" height="4"/></g>
+          <rect x="10" y="108" width="70" height="52" fill="#d8d2c4" transform="rotate(-4 45 134)"/>
+          <rect x="92" y="108" width="78" height="52" fill="#333"/>
+          <text x="10" y="180" font-family="Arial" font-size="12" fill="#c0392b" font-weight="700">click here!!</text>
+        </g>
+        <path d="M200 170c30-30 50-30 70-6" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M262 150l12 16-20 4" fill="none" stroke="#f2a900" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(230 54) rotate(5 90 100)">
+          <rect width="180" height="210" rx="8" fill="#fff" stroke="#f2a900" stroke-width="3"/>
+          <rect width="180" height="18" rx="8" fill="#e6ebf5"/>
+          <rect x="12" y="30" width="110" height="12" rx="2" fill="#012169"/>
+          <rect x="12" y="50" width="156" height="34" rx="3" fill="#e6ebf5"/>
+          <g fill="#012169" opacity=".5"><rect x="20" y="58" width="90" height="4"/><rect x="20" y="66" width="120" height="4"/><rect x="20" y="74" width="80" height="4"/></g>
+          <g><rect x="12" y="94" width="156" height="22" rx="3" fill="none" stroke="#c7cdd1"/><circle cx="24" cy="105" r="5" fill="#1f6b3a"/><rect x="34" y="102" width="80" height="5" fill="#9aa5ad"/></g>
+          <g><rect x="12" y="122" width="156" height="22" rx="3" fill="none" stroke="#c7cdd1"/><circle cx="24" cy="133" r="5" fill="#1f6b3a"/><rect x="34" y="130" width="96" height="5" fill="#9aa5ad"/></g>
+          <g><rect x="12" y="150" width="156" height="22" rx="3" fill="none" stroke="#c7cdd1"/><circle cx="24" cy="161" r="5" fill="#f2a900"/><rect x="34" y="158" width="70" height="5" fill="#9aa5ad"/></g>
+          <g><rect x="12" y="178" width="156" height="22" rx="3" fill="none" stroke="#c7cdd1"/><circle cx="24" cy="189" r="5" fill="#f2a900"/><rect x="34" y="186" width="88" height="5" fill="#9aa5ad"/></g>
+        </g>
+        <g fill="#ffe2a0"><path d="M372 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M214 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" opacity=".8"/><path d="M400 280l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" opacity=".7"/></g>
+      </svg>
+    </div>
+  </div>
+  <div class="intro">
+    <p>A professor asks for help with one module of a hybrid M.Div. course. The content is excellent, but the page gets in the way. First, find what's tripping students up. Then drag the divider to see the same module redesigned, and compare the results.</p>
+    <p class="byline small" style="font-size:16px">Designed by <b>Keith Pace, D.M.E.</b> as a sample for Candler's Office of Digital Learning</p>
+  </div>
+
+  <!-- I -->
+  <section id="spot">
+    <div class="sec-head">
+      <span class="step">Part I · Diagnose</span>
+      <h2>Find the eight problems on this page</h2>
+      <p>Click any part of the module page to inspect it. Some parts are fine, and some are quietly costing students time, access, or points. Keyboard users can Tab through the page regions and press Enter.</p>
+    </div>
+    <div class="status" role="group" aria-label="Progress">
+      <span>Problems found <b id="cnt">0</b> / 8</span>
+      <span class="pips" id="pips" aria-hidden="true"></span>
+      <span class="row"><button class="btn ghost" id="hint">Show me one</button><button class="btn ghost" id="reset">Start over</button></span>
+    </div>
+    <div class="playarea">
+      <div class="lms" id="before"></div>
+      <div style="display:grid;gap:12px;align-content:start">
+        <p class="fb" id="fb" role="status" aria-live="polite">Start by clicking anything that looks off.</p>
+        <div class="found-list" id="found"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- II -->
+  <section id="after">
+    <div class="sec-head">
+      <span class="step">Part II · Redesign</span>
+      <h2>Drag the divider: same module, made over</h2>
+      <p>Nothing about the professor's content changed. The readings, video, and discussion prompt are the same. The redesign gives the page structure, plain language, and access for every student.</p>
+    </div>
+    <div class="compare" id="compare">
+      <div class="beforeview"></div>
+      <div class="after" aria-hidden="true"></div>
+      <div class="divider" aria-hidden="true"></div>
+      <div class="labels" aria-hidden="true"><span>Before</span><span>After</span></div>
+    </div>
+    <div class="splitctl"><label for="split" class="small" style="white-space:nowrap">Before ◀</label><input type="range" id="split" min="0" max="100" value="50" aria-label="Divider position: lower shows more of the redesign, higher shows more of the original"><span class="small">▶ After</span></div>
+    <details><summary class="small" style="cursor:pointer;font-size:15px">Read the redesigned module as text</summary><div id="afterText" class="small" style="font-size:15px;margin-top:8px"></div></details>
+  </section>
+
+  <!-- III -->
+  <section id="results">
+    <div class="sec-head">
+      <span class="step">Part III · Results</span>
+      <h2>What the makeover changes for students</h2>
+      <p>Estimated from the eight fixes, on a 0–10 scale. Bars fill when you reach this section.</p>
+    </div>
+    <div class="score" id="score"></div>
+  </section>
+
+  <aside class="notes" aria-label="Design notes">
+    <h2>Why this activity</h2>
+    <ul>
+      <li><b>It mirrors the real consultation.</b> Most course help starts with an existing page, not a blank one. Faculty learn the fixes by finding the problems themselves, so the conversation is about students, not about rules.</li>
+      <li><b>Every fix is small and repeatable.</b> Descriptive links, real headings, captions, clear due dates with a time zone, and a trimmed course menu are changes a professor can make in an afternoon and reuse in every module.</li>
+      <li><b>It fits Candler's programs.</b> The same Overview–Learn–Do–Reflect pattern works for a residential course, a hybrid M.Div. module, or an online D.Min. seminar, and it gives students in all three a predictable rhythm.</li>
+      <li><b>Accessibility (WCAG 2.1 AA):</b> every hotspot is a keyboard-focusable button, the divider has a slider equivalent, the redesigned module is available as text, and color is never the only signal.</li>
+    </ul>
+  </aside>
+
+  <footer>
+    <span>Prepared by Keith Pace · keithpace@me.com · keithpace.com</span>
+    <span>The course and module are fictional. The page mockup is a generic learning-management-system layout for illustration and is not affiliated with Instructure or Canvas. This is an independent sample prepared for a job application, not an official page of Emory University or Candler School of Theology. Colors follow Emory's public brand palette for illustration only.</span>
+  </footer>
+</div>
+
+<script>
+document.documentElement.lang='en';
+(function(){
+const $=s=>document.querySelector(s);
+const ISSUES={
+ nav:{t:'An overloaded course menu',w:'Seventeen menu items, half of them empty tools. Students hunt for the right place every week.',f:'Hide unused tools and keep six items students actually need.'},
+ title:{t:'A vague module title, no objectives',w:'"WEEK 4 STUFF!!!" doesn\'t say what students will learn or why it matters.',f:'Name the topic and list two or three measurable objectives at the top.'},
+ wall:{t:'A wall of low-contrast text',w:'Small light-gray text fails contrast standards and buries the instructions.',f:'Use full-contrast body text in short paragraphs, with the key steps as a list.'},
+ links:{t:'"Click here" links',w:'Screen-reader users hear "click here, click here, here" with no idea where each goes.',f:'Write links that name the destination, such as "Psalm 13 and Psalm 88 reading."'},
+ due:{t:'Deadlines in red, with no date',w:'"Due Sunday!!" relies on color and leaves out the date, time, and time zone, which matters for D.Min. students across time zones.',f:'Give every item a full due date and time with the time zone, like "Wed, Feb 11, 11:59 p.m. ET."'},
+ scan:{t:'A scanned image PDF',w:'A crooked photocopy can\'t be read by screen readers, searched, or enlarged cleanly on a phone.',f:'Replace it with a tagged, text-based PDF or link the library\'s accessible copy.'},
+ video:{t:'A video with no captions',w:'No captions or transcript shuts out Deaf and hard-of-hearing students and anyone watching on a train.',f:'Add edited captions and a transcript, and show the length so students can plan.'},
+ table:{t:'Fake headings and a layout table',w:'Big bold text isn\'t a real heading, and the table only arranges things on the page, so assistive technology reads it as a confusing grid.',f:'Use real headings (Overview, Learn, Do, Reflect) and a simple list instead of a table.'}
+};
+const OK={banner:'The banner image is decorative and marked that way, so it\'s fine.',crumb:'The breadcrumb trail helps students know where they are. Keep it.',contact:'Clear instructor contact information. This is good practice.'};
+const ORDER=['nav','title','wall','links','due','scan','video','table'];
+let found=new Set(),checked=new Set();
+
+function reg(id,inner,label){return `<button class="region" data-r="${id}" aria-label="${label}">${inner}</button>`;}
+function beforeHTML(interactive){
+  const R=interactive?reg:(id,inner)=>`<div class="region" style="cursor:default">${inner}</div>`;
+  const navLinks=['Home','Announcements','Syllabus','Modules','Assignments','Discussions','Grades','People','Pages','Files','Quizzes','Outcomes','Rubrics','Collaborations','Conferences','Chat','Attendance'];
+  return `<div class="bar"><i></i><i></i><i></i><span>lms.example.edu/courses/WOR-512/modules/week-4</span></div>
+  <div class="shell">
+    ${R('nav',`<nav aria-hidden="true">${navLinks.map(n=>`<a class="${n==='Modules'?'cur':''}">${n}</a>`).join('')}</nav>`,'Course menu')}
+    <main>
+      ${R('crumb',`<div class="crumb">WOR 512 › Modules › Week 4</div>`,'Breadcrumb trail')}
+      ${R('banner',`<div class="banner">Christian Worship and Liturgy</div>`,'Course banner image')}
+      ${R('title',`<p class="b-title">WEEK 4 STUFF!!!</p>`,'Module title')}
+      ${R('wall',`<p class="b-wall">Welcome to week 4. This week we are going to be looking at the psalms of lament which are very important for worship and also for pastoral ministry and we will read some psalms and also think about how lament has been used in the church historically and in different traditions and also today in congregations, so make sure you do the reading before you watch the video and then post in the discussion and reply to two classmates and also remember the reflection paper is coming up soon so start thinking about it. Let me know if you have questions. There is also an optional reading.</p>`,'Welcome paragraph')}
+      ${R('links',`<p style="margin:0">Readings: <a class="l">click here</a> · Optional: <a class="l">click here</a> · Discussion is <a class="l">here</a></p>`,'Reading links')}
+      ${R('due',`<p style="margin:0"><span class="b-red">Discussion due Sunday!!</span> &nbsp; <span class="b-red">Reflection due soon!</span></p>`,'Due dates')}
+      ${R('scan',`<div class="scan"><div class="pg"></div><div><b>Lament_reading_scan.pdf</b><br><span style="font-size:13px;color:#5c6770">14.2 MB · scanned</span></div></div>`,'Reading file')}
+      ${R('video',`<div class="vid"><div class="play">▶</div><div><b>Week 4 lecture</b><br><span style="font-size:13px;color:#bbb">video</span></div></div>`,'Lecture video')}
+      ${R('table',`<table class="b-table" role="presentation"><tr><td><p class="b-fake">TO DO</p>Read psalms<br>Watch video</td><td><p class="b-fake">ASSIGNMENTS</p>Discussion<br>Reflection paper</td></tr></table>`,'Assignment area')}
+      ${R('contact',`<div class="inbox">Questions? Email Prof. [Name] · Office hours Tue 2–4 p.m. ET or by Zoom</div>`,'Instructor contact')}
+    </main>
+  </div>`;
+}
+const ICON={read:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h5a2 2 0 0 1 2 2v10a2 2 0 0 0-2-2H3zM17 4h-5a2 2 0 0 0-2 2v10a2 2 0 0 1 2-2h5z"/></svg>',
+ vid:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M8 7.5v5l4.5-2.5z" fill="currentColor"/></svg>',
+ talk:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"/></svg>',
+ pen:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8z"/></svg>'};
+function afterHTML(){
+  return `<div class="bar"><i></i><i></i><i></i><span>lms.example.edu/courses/WOR-512/modules/4</span></div>
+  <div class="shell">
+    <nav>${['Home','Modules','Assignments','Discussions','Grades','People'].map(n=>`<a class="${n==='Modules'?'cur':''}">${n}</a>`).join('')}</nav>
+    <main>
+      <div class="crumb">WOR 512 › Modules › Module 4</div>
+      <div class="banner" style="height:60px">Christian Worship and Liturgy</div>
+      <h3 class="a-h" style="margin-top:12px">Module 4: Psalms of Lament in Worship</h3>
+      <div class="a-obj"><b>By the end of this module, you will be able to:</b><ul><li>Describe the structure of a lament psalm</li><li>Compare how two traditions use lament in public worship</li><li>Draft a prayer of lament for a congregation you serve</li></ul></div>
+      <p style="margin:0;font-size:14px">Estimated time: 4–5 hours · Read first, then watch, then discuss.</p>
+      <p class="a-sec">Learn</p>
+      <ul class="a-list">
+        <li>${ICON.read}<span><a class="l">Psalm 13 and Psalm 88 reading</a> · tagged PDF, 6 pages</span><span class="due">30 min</span></li>
+        <li>${ICON.vid}<span><a class="l">Lament in Christian worship (lecture)</a> · captions and transcript</span><span class="due">12 min</span></li>
+      </ul>
+      <p class="a-sec">Do</p>
+      <ul class="a-list">
+        <li>${ICON.talk}<span><a class="l">Discussion: Where does lament belong in Sunday worship?</a> · post, then reply to two classmates</span><span class="due">Sun, Feb 8 · 11:59 p.m. ET</span></li>
+      </ul>
+      <p class="a-sec">Reflect</p>
+      <ul class="a-list">
+        <li>${ICON.pen}<span><a class="l">Reflection paper: A prayer of lament</a> · 800 words, rubric attached</span><span class="due">Wed, Feb 11 · 11:59 p.m. ET</span></li>
+      </ul>
+      <div class="inbox" style="margin-top:12px">Questions? Email Prof. [Name] · Office hours Tue 2–4 p.m. ET or by Zoom</div>
+    </main>
+  </div>`;
+}
+function draw(){
+  $('#before').innerHTML=beforeHTML(true);
+  document.querySelectorAll('#before .region').forEach(b=>{
+    const id=b.dataset.r;
+    if(found.has(id)){b.classList.add('found');b.insertAdjacentHTML('beforeend',`<span class="badge" aria-hidden="true">${ORDER.indexOf(id)+1}</span>`);b.setAttribute('aria-label',b.getAttribute('aria-label')+': problem found, '+ISSUES[id].t);}
+    if(checked.has(id)&&!ISSUES[id]){b.classList.add('ok');b.insertAdjacentHTML('beforeend','<span class="badge" aria-hidden="true">✓</span>');}
+    b.onclick=()=>inspect(id);
+  });
+  $('#cnt').textContent=found.size;
+  $('#pips').innerHTML=ORDER.map(id=>`<i class="${found.has(id)?'on':''}"></i>`).join('');
+  $('#found').innerHTML=ORDER.filter(id=>found.has(id)).map(id=>`<div class="fcard"><b>${ORDER.indexOf(id)+1}. ${ISSUES[id].t}</b><p class="fix">${ISSUES[id].w}</p><p class="fix"><strong>Fix:</strong> ${ISSUES[id].f}</p></div>`).join('');
+  $('#hint').disabled=found.size===8;
+}
+function inspect(id){
+  const fb=$('#fb');
+  if(ISSUES[id]){
+    if(found.has(id)){fb.className='fb no';fb.textContent='Already found: '+ISSUES[id].t+'.';return;}
+    found.add(id);draw();
+    fb.className='fb ok';
+    fb.textContent=found.size===8?'All eight found. Scroll down to see the makeover.':`Found: ${ISSUES[id].t}. ${8-found.size} to go.`;
+    document.querySelector(`#before .region[data-r="${id}"]`)?.focus();
+    if(found.size===8)setTimeout(()=>$('#after').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),1400);
+  } else {checked.add(id);draw();fb.className='fb no';fb.textContent=OK[id];document.querySelector(`#before .region[data-r="${id}"]`)?.focus();}
+}
+$('#hint').onclick=()=>{const id=ORDER.find(x=>!found.has(x));if(id)inspect(id);};
+$('#reset').onclick=()=>{found.clear();checked.clear();draw();$('#fb').className='fb';$('#fb').textContent='Start by clicking anything that looks off.';};
+
+/* compare */
+const cmp=$('#compare');
+cmp.querySelector('.beforeview').innerHTML=`<div class="lms" aria-hidden="true">${beforeHTML(false)}</div>`;
+cmp.querySelector('.after').innerHTML=`<div class="lms">${afterHTML()}</div>`;
+$('#afterText').innerHTML='<p><b>Module 4: Psalms of Lament in Worship.</b> Objectives: describe the structure of a lament psalm; compare how two traditions use lament in public worship; draft a prayer of lament for a congregation you serve. Estimated time 4–5 hours.</p><p><b>Learn:</b> Psalm 13 and Psalm 88 reading (tagged PDF, 6 pages, 30 minutes); Lament in Christian worship lecture (captions and transcript, 12 minutes).</p><p><b>Do:</b> Discussion, "Where does lament belong in Sunday worship?" Post, then reply to two classmates. Due Sun, Feb 8, 11:59 p.m. ET.</p><p><b>Reflect:</b> Reflection paper, "A prayer of lament," 800 words, rubric attached. Due Wed, Feb 11, 11:59 p.m. ET.</p>';
+function setSplit(v){v=Math.max(0,Math.min(100,v));cmp.style.setProperty('--split',v+'%');$('#split').value=Math.round(v);}
+$('#split').oninput=e=>setSplit(+e.target.value);
+let drag=false;
+const pos=e=>{const r=cmp.getBoundingClientRect();setSplit((e.clientX-r.left)/r.width*100);};
+cmp.addEventListener('pointerdown',e=>{drag=true;cmp.setPointerCapture(e.pointerId);pos(e);});
+cmp.addEventListener('pointermove',e=>{if(drag)pos(e);});
+cmp.addEventListener('pointerup',()=>drag=false);cmp.addEventListener('pointercancel',()=>drag=false);
+setSplit(50);
+
+/* score */
+const M=[['Accessibility',2,9,'Captions, a tagged PDF, real headings, contrast, and descriptive links.'],['Clarity',3,9,'Objectives, plain-language steps, and an estimated time for the week.'],['Navigation',3,8,'Six menu items instead of seventeen, and a predictable Overview–Learn–Do–Reflect order.'],['On-time submissions',4,8,'Full due dates with the time zone, shown next to each task.']];
+$('#score').innerHTML=M.map(m=>`<div class="metric"><h3>${m[0]}</h3>
+ <div class="barrow"><span>Before</span><div class="track"><div class="fill b" data-w="${m[1]*10}"></div></div><span>${m[1]}/10</span></div>
+ <div class="barrow"><span>After</span><div class="track"><div class="fill a" data-w="${m[2]*10}"></div></div><span>${m[2]}/10</span></div>
+ <p>${m[3]}</p></div>`).join('');
+const fillAll=()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){fillAll();io.disconnect();}},{threshold:.2});io.observe($('#score'));}else fillAll();
+draw();
+})();
+</script>
+</body>
+</html>
