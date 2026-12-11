@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QM + UDL Launch Check – a course design sample by Keith Pace</title>
+<meta name="description" content="An interactive launch check of one online course week against the Quality Matters rubric and Universal Design for Learning, with the rebuilt week and its video script.">
+<style>
+:root{--navy:#14325c;--teal:#0f7c80;--ink:#16191f;--mute:#555d6b;--bg:#f4f5f7;--panel:#fff;--line:#d9dde3;--bad:#9b2226;--badbg:#fbe9e9;--ok:#1d6b3a;--okbg:#e4f3ea}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 "Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--teal)}
+header{background:var(--navy);color:#fff;padding:28px max(5vw,16px) 22px}
+header .bar{height:4px;width:72px;background:#5fc7c9;margin:0 0 14px}
+header h1{margin:0 0 6px;font-size:clamp(24px,3.4vw,32px);line-height:1.2}
+header p{margin:0;max-width:72ch;color:#dbe5f2}
+main{max-width:1040px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 16px}
+.card h2{font-size:19px;margin:0 0 8px;color:var(--navy)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.tabs button{font:inherit;font-weight:600;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.progress{font-weight:600;color:var(--mute);margin:4px 0 12px}
+.progress b{color:var(--teal)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.page{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+.page .crumb{font-size:13px;color:var(--mute)}
+.spot{all:unset;display:block;position:relative;border:2px dashed transparent;border-radius:8px;padding:6px 8px;margin:4px -8px;cursor:pointer}
+.spot:hover,.spot:focus-visible{border-color:#e0a800;background:#fffbe9}
+.spot.found{border-color:var(--bad);background:var(--badbg)}
+.spot .num{display:none;position:absolute;top:-10px;right:-8px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 7px}
+.spot.found .num{display:block}
+.modh{font-size:20px;font-weight:700;color:var(--navy)}
+.item{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.ico{flex:0 0 26px;height:26px;border-radius:6px;background:#e3e8ef;color:#5b6370;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.small{font-size:14px;color:#6a717c}
+.side h3{margin:0 0 6px;font-size:16px}
+.note{border-left:4px solid var(--teal);background:#eef7f7;padding:10px 12px;border-radius:6px;margin:0 0 10px}
+.note .tag{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--teal);margin-bottom:2px}
+.empty{color:var(--mute);font-style:italic}
+.after h2{font-size:21px;margin:4px 0 8px;color:var(--navy)}
+.after h3{font-size:17px;margin:16px 0 6px;color:var(--navy)}
+.obj{background:#eef2f7;border-radius:8px;padding:10px 14px;margin:8px 0}
+.obj ol{margin:4px 0 0 18px;padding:0}
+.choice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+@media (max-width:640px){.choice{grid-template-columns:1fr}}
+.choice div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;background:#fafbfc}
+.choice b{display:block;color:var(--navy)}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;background:#fafbfc}
+summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#eef2f7;color:var(--navy)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
+.pill.bad{background:var(--badbg);color:var(--bad)}.pill.ok{background:var(--okbg);color:var(--ok)}
+.script{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.script .row{display:grid;grid-template-columns:120px 1fr 1fr;border-top:1px solid var(--line)}
+.script .row:first-child{border-top:0;background:#eef2f7;font-weight:700;color:var(--navy)}
+.script .row div{padding:8px 10px;font-size:14px}
+@media (max-width:640px){.script .row{grid-template-columns:1fr}.script .row:first-child{display:none}.script .row div:first-child{font-weight:700;color:var(--teal);padding-bottom:0}}
+.meter{height:10px;background:#e3e8ef;border-radius:999px;overflow:hidden;margin:6px 0 2px}
+.meter span{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"></div>
+  <h1>QM + UDL Launch Check</h1>
+  <p>A three-minute course design sample. Find eight problems in one week of an online course before it launches, then see the week rebuilt against the Quality Matters rubric and Universal Design for Learning, with the short video script that goes with it.</p>
+</header>
+<main>
+  <div class="card">
+    <div class="tabs" role="group" aria-label="View">
+      <button id="tBefore" aria-pressed="true">1. Find the problems</button>
+      <button id="tAfter" aria-pressed="false">2. See the rebuilt week</button>
+      <button id="tScript" aria-pressed="false">3. Video script</button>
+      <button id="tScore" aria-pressed="false">4. Launch scorecard</button>
+    </div>
+    <p class="progress" aria-live="polite">Problems found: <b id="count">0</b> of 8</p>
+    <div class="meter" aria-hidden="true"><span id="bar"></span></div>
+
+    <section id="vBefore" class="grid">
+      <div class="page" aria-label="Before: Week 3 as first built">
+        <div class="crumb">HSC 210 Introduction to Public Health (online) › Modules › Week 3</div>
+        <button class="spot" data-i="0"><span class="num">1</span><span class="modh">Week 3</span></button>
+        <button class="spot" data-i="1"><span class="num">2</span><span class="small">This week we will cover epidemiology and understand disease patterns. Read everything and do the assignments.</span></button>
+        <button class="spot" data-i="2"><span class="num">3</span><span class="item"><span class="ico">▶</span><span>Lecture recording, Week 3 (58 minutes)<br><span class="small">No captions or transcript yet</span></span></span></button>
+        <button class="spot" data-i="3"><span class="num">4</span><span class="item"><span class="ico">PDF</span><span>Chapter 4 scan (phone photo of the textbook)</span></span></button>
+        <button class="spot" data-i="4"><span class="num">5</span><span class="item"><span class="ico">💬</span><span>Discussion: Post your thoughts on epidemiology. Reply to two peers.<br><span class="small">No rubric attached</span></span></span></button>
+        <button class="spot" data-i="5"><span class="num">6</span><span class="item"><span class="ico">✎</span><span>Quiz 3 (25 questions, timed, one attempt, 30% of the course grade)</span></span></button>
+        <button class="spot" data-i="6"><span class="num">7</span><span class="item"><span class="ico">🔗</span><span>Outbreak data activity <span class="small">(link to a free tool; it now redirects to a sign-up page)</span></span></span></button>
+        <button class="spot" data-i="7"><span class="num">8</span><span class="small">Due dates: see the syllabus.</span></button>
+      </div>
+      <aside class="side" aria-live="polite">
+        <h3>What would you flag before launch?</h3>
+        <p class="empty" id="hint">Tap anything in the week that would slow down a working adult student, a student using a screen reader, or a Quality Matters reviewer.</p>
+        <div id="notes"></div>
+      </aside>
+    </section>
+
+    <section id="vAfter" class="after" hidden>
+      <div class="page">
+        <div class="crumb">HSC 210 Introduction to Public Health (online) › Modules › Week 3</div>
+        <h2>Week 3: How epidemiologists track an outbreak</h2>
+        <p>About 6 hours this week. Everything is due Sunday at 11:59 PM Eastern, with a check-in post due Wednesday.</p>
+        <div class="obj"><b>By the end of this week you will be able to:</b>
+          <ol><li>Calculate incidence and prevalence from a small data set. <span class="small">(Course outcome 2)</span></li>
+          <li>Explain how an epidemic curve shows the source of an outbreak. <span class="small">(Course outcome 2)</span></li>
+          <li>Recommend one public health response and justify it with data. <span class="small">(Course outcome 4)</span></li></ol></div>
+        <h3>Learn it your way</h3>
+        <p class="small">Same content, three ways in. Pick one or use all three.</p>
+        <div class="choice">
+          <div><b>Watch</b>Four short videos (6 to 9 minutes each), captioned, with transcripts.</div>
+          <div><b>Read</b>Chapter 4 as an accessible e-text through the library, with headings and searchable text.</div>
+          <div><b>Explore</b>An interactive epidemic curve: move the exposure date and watch the curve change.</div>
+        </div>
+        <h3>Practice (ungraded)</h3>
+        <p>Five-question incidence and prevalence check with feedback on every answer. Try it as many times as you like.</p>
+        <h3>Show what you know</h3>
+        <details open><summary>Outbreak case analysis (Outcomes 1 to 3) · 40 points</summary>
+          <p>Use the town data set to calculate rates, read the epidemic curve, and recommend a response. Submit as a short write-up, a narrated slide deck, or a 3-minute video. All three are scored with the same rubric.</p>
+          <table><caption class="sr">Rubric summary</caption><tr><th scope="col">Criterion</th><th scope="col">Points</th></tr><tr><td>Rates calculated correctly</td><td>12</td></tr><tr><td>Epidemic curve explained</td><td>12</td></tr><tr><td>Response recommended and justified with data</td><td>12</td></tr><tr><td>Clear for a public audience</td><td>4</td></tr></table></details>
+        <details><summary>Discussion: what would you tell the town? · 10 points</summary><p>Write a three-sentence public message about the outbreak, then reply to two classmates with one strength and one question. Rubric attached; check-in post due Wednesday.</p></details>
+        <h3>Need help?</h3>
+        <p class="small">Tutoring, the library's public health guide, and tech support are linked here, plus your instructor's office hours (two evenings a week, online).</p>
+      </div>
+    </section>
+
+    <section id="vScript" hidden>
+      <p>Video 2 of 4 for the rebuilt week, written for a 6-minute screencast. Short sentences, one idea per scene, on-screen text that repeats only the key numbers, and a transcript posted with the captions.</p>
+      <div class="script" role="table" aria-label="Video script">
+        <div class="row" role="row"><div role="columnheader">Time</div><div role="columnheader">Narration</div><div role="columnheader">On screen</div></div>
+        <div class="row" role="row"><div role="cell">0:00–0:30</div><div role="cell">Ninety people in one town got sick in the same week. Your job this week is to figure out why, the way an epidemiologist would.</div><div role="cell">Title: "Reading an epidemic curve." Town map, cases appear as dots.</div></div>
+        <div class="row" role="row"><div role="cell">0:30–2:00</div><div role="cell">An epidemic curve is a bar chart of new cases by day. Its shape tells a story. A sharp rise and a fast fall usually means one shared exposure, like a single meal.</div><div role="cell">Curve builds bar by bar. Label: "Point source: sharp rise, fast fall."</div></div>
+        <div class="row" role="row"><div role="cell">2:00–3:30</div><div role="cell">Now compare a curve that rises in waves. That pattern points to a disease passing from person to person.</div><div role="cell">Second curve with waves. Label: "Person to person: waves." Both curves side by side.</div></div>
+        <div class="row" role="row"><div role="cell">3:30–5:00</div><div role="cell">Pause the video and look at our town's curve. Which shape is it? Write your answer down before I tell you.</div><div role="cell">Town curve. Prompt: "Pause. Which pattern?" Five-second hold.</div></div>
+        <div class="row" role="row"><div role="cell">5:00–6:00</div><div role="cell">It's a point source. In your case analysis, you'll use the rates to find out which meal it was, and what the town should do next.</div><div role="cell">Link card: "Next: Outbreak case analysis (Outcomes 1 to 3)."</div></div>
+      </div>
+      <p class="small">Script notes: recorded under 9 minutes to protect attention; captions checked by a person, not left as auto-captions; the pause prompt is the active-learning moment; the closing card ties the video to the graded work.</p>
+    </section>
+
+    <section id="vScore" hidden>
+      <p>Each problem mapped to the QM Higher Education Rubric (7th Edition) and the UDL Guidelines, with the fix that closes it. In a real review, this table becomes the punch list for the faculty member and the course build team, with an owner and a recheck before the term starts.</p>
+      <table>
+        <tr><th scope="col">#</th><th scope="col">Issue</th><th scope="col">QM / UDL</th><th scope="col">Before</th><th scope="col">After</th></tr>
+        <tbody id="scoreRows"></tbody>
+      </table>
+    </section>
+  </div>
+  <div class="card">
+    <h2>About this sample</h2>
+    <p>Built by Keith Pace for the Instructional Designer application at Goodwin University. The course, week, and data are invented for illustration. The method is the one I use with faculty on real courses: read the week as a working adult student, check it against the QM rubric and UDL, then rebuild it with the instructor so the fix holds for the whole course, not just one week.</p>
+    <p><a href="Keith-Pace-Resume.pdf">Résumé (PDF)</a> · <a href="https://keithpace.com">Portfolio</a></p>
+  </div>
+</main>
+<footer>Sample work by Keith Pace · keithpace@me.com</footer>
+<script>
+const issues=[
+ ["Title says nothing","QM 1.1 · 8.1","'Week 3' doesn't tell a student what the week is about or where to start.","A descriptive title plus a time estimate and the week's due dates up top."],
+ ["Vague, unmeasurable objectives","QM 2.1–2.4","'Cover' and 'understand' can't be measured, and nothing links to the course outcomes.","Three measurable objectives, each tagged to a course outcome and to the work that assesses it."],
+ ["58-minute lecture, no captions","QM 8.5 · UDL Representation","Uncaptioned audio fails accessibility, and an hour-long video is hard to fit around work and family.","Four captioned videos under 9 minutes each, with transcripts (see the script tab)."],
+ ["Phone-photo PDF of the chapter","QM 8.3 · 4.3","Image-only text can't be read aloud, searched, or zoomed, and copying a chapter raises copyright questions.","The chapter as an accessible library e-text, with headings and searchable text."],
+ ["Discussion with no prompt or rubric","QM 3.3 · 5.2","'Post your thoughts' gives no task and no criteria, so posts and grading drift.","A specific public-message task, a rubric, and a Wednesday check-in to spread the work."],
+ ["One high-stakes timed quiz","QM 3.4–3.5 · UDL Action & Expression","Thirty percent on one timed attempt, with no practice first, measures test speed more than learning.","Ungraded practice with feedback, then a case analysis students can submit in one of three formats, all on one rubric."],
+ ["Broken third-party link","QM 6.1 · 6.4","The tool now asks students to create an account, with no privacy statement or backup.","An interactive built inside the course, with no outside sign-up."],
+ ["Due dates hidden in the syllabus","QM 1.2 · 8.1","Students have to leave the week to find out when work is due.","Dates and the time zone shown in the week itself and on the course calendar."]];
+const found=new Set();
+const notes=document.getElementById('notes'),count=document.getElementById('count'),hint=document.getElementById('hint'),bar=document.getElementById('bar');
+document.querySelectorAll('.spot').forEach(b=>{
+  b.setAttribute('aria-label','Possible problem '+(+b.dataset.i+1)+': '+b.textContent.trim().replace(/^\d+/,''));
+  b.addEventListener('click',()=>{const i=+b.dataset.i;if(found.has(i))return;found.add(i);b.classList.add('found');
+    const [t,tag,why,fix]=issues[i];hint.hidden=true;
+    const d=document.createElement('div');d.className='note';
+    d.innerHTML='<span class="tag">'+(i+1)+' · '+tag+'</span><br><b>'+t+'</b><br>'+why+'<br><i>Fix:</i> '+fix;
+    notes.prepend(d);count.textContent=found.size;bar.style.width=(found.size/8*100)+'%';
+    if(found.size===8){const e=document.createElement('p');e.innerHTML='<b>All eight found.</b> Open <b>See the rebuilt week</b> to compare.';notes.prepend(e);}
+  });
+});
+const rows=document.getElementById('scoreRows');
+issues.forEach((x,i)=>{rows.insertAdjacentHTML('beforeend','<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td>'+x[1]+'</td><td><span class="pill bad">Not met</span></td><td><span class="pill ok">Met</span> '+x[3]+'</td></tr>')});
+const tabs={tBefore:'vBefore',tAfter:'vAfter',tScript:'vScript',tScore:'vScore'};
+Object.keys(tabs).forEach(id=>document.getElementById(id).addEventListener('click',()=>{
+  Object.entries(tabs).forEach(([b,v])=>{document.getElementById(b).setAttribute('aria-pressed',b===id);document.getElementById(v).hidden=b!==id;});
+}));
+</script>
+</body>
+</html>
